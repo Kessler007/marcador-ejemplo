@@ -58,7 +58,6 @@ const AttendanceAppContent: React.FC = () => {
       <Header
         darkMode={darkMode}
         setDarkMode={setDarkMode}
-        onOpenShiftModal={() => setIsShiftModalOpen(true)}
         onOpenSimulator={() => setIsSimulatorOpen(true)}
       />
 

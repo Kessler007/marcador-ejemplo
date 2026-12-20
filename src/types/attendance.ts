@@ -9,6 +9,22 @@ export interface ShiftConfig {
   description: string;
 }
 
+export interface WorkerProfile {
+  id: string;
+  fullName: string;
+  role: string;
+  employeeCode: string;
+  assignedShiftId: string;
+}
+
+export const DEFAULT_WORKER: WorkerProfile = {
+  id: 'worker-001',
+  fullName: 'Carlos Mendoza',
+  role: 'Analista Administrativo',
+  employeeCode: 'EMP-0142',
+  assignedShiftId: 'admin_8h',
+};
+
 export type AttendanceStatus = 'cumplido' | 'justificado' | 'en_curso' | 'incompleto';
 
 export interface EarlyExitJustification {

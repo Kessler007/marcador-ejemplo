@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { LogIn, LogOut, CheckCircle2, Clock, CalendarDays, RefreshCw } from 'lucide-react';
+import { LogIn, LogOut, CheckCircle2, CalendarDays } from 'lucide-react';
 import { useAttendance } from '../context/AttendanceContext';
-import { formatDateSpanish, formatTime12, formatTime24, formatTimeShort } from '../utils/timeUtils';
+import { formatDateSpanish, formatTime12, formatTimeShort } from '../utils/timeUtils';
 
 interface LiveClockWidgetProps {
   onOpenEarlyExitModal: () => void;
@@ -9,6 +9,7 @@ interface LiveClockWidgetProps {
 
 export const LiveClockWidget: React.FC<LiveClockWidgetProps> = ({ onOpenEarlyExitModal }) => {
   const {
+    worker,
     currentTime,
     todayRecord,
     currentShift,
@@ -16,6 +17,13 @@ export const LiveClockWidget: React.FC<LiveClockWidgetProps> = ({ onOpenEarlyExi
     clockOut,
     isEarlyDepartureNow,
   } = useAttendance();
+
+  const workerInitials = worker.fullName
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((n) => n[0]?.toUpperCase() || '')
+    .join('');
 
   const [use12Hour, setUse12Hour] = useState(false);
   const [justClocked, setJustClocked] = useState<string | null>(null);
@@ -56,15 +64,63 @@ export const LiveClockWidget: React.FC<LiveClockWidgetProps> = ({ onOpenEarlyExi
 
   return (
     <div className="w-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-7 shadow-sm transition-all">
-      {/* Top row: Live date and format toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+      {/* Worker Identity & Assigned Group (above the clock) */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-full bg-slate-900 dark:bg-emerald-500/20 text-white dark:text-emerald-300 font-bold text-sm flex items-center justify-center shrink-0">
+            {workerInitials}
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
+                {worker.fullName}
+              </span>
+              <span className="text-slate-300 dark:text-slate-600 hidden sm:inline" aria-hidden="true">
+                ·
+              </span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+                {worker.employeeCode}
+              </span>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
+              <span>
+                <span className="text-slate-500 dark:text-slate-400">Grupo:</span>{' '}
+                <span className="font-semibold text-slate-800 dark:text-slate-100">
+                  {currentShift.groupName}
+                </span>
+              </span>
+              <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
+                ·
+              </span>
+              <span className="text-slate-600 dark:text-slate-300">
+                {currentShift.name} ({currentShift.workHours}h)
+              </span>
+            </p>
+          </div>
+        </div>
+
+        {/* Assigned Schedule Range */}
+        <div className="flex items-center justify-between sm:justify-end gap-3 text-xs text-slate-500 dark:text-slate-400 sm:text-right shrink-0">
+          <div>
+            <span className="block text-[11px] text-slate-400 dark:text-slate-500">
+              Horario asignado
+            </span>
+            <span className="font-semibold font-mono tabular-nums text-slate-700 dark:text-slate-200">
+              {formatTime12(currentShift.defaultStartTime)} – {formatTime12(currentShift.defaultEndTime)}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Live date and format toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-3.5">
         <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400 text-xs sm:text-sm">
           <CalendarDays className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span className="font-medium text-slate-700 dark:text-slate-300 capitalize">{dateFormatted}</span>
         </div>
         <button
           onClick={() => setUse12Hour(!use12Hour)}
-          className="text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 transition-colors"
+          className="text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           title="Cambiar formato 12h / 24h"
         >
           Formato: <span className="font-semibold text-slate-800 dark:text-slate-200">{use12Hour ? '12 Horas' : '24 Horas'}</span>
@@ -142,23 +198,13 @@ export const LiveClockWidget: React.FC<LiveClockWidgetProps> = ({ onOpenEarlyExi
               <span>Marcar Salida</span>
             </button>
           ) : (
-            <div className="flex flex-col sm:flex-row items-stretch gap-2 w-full sm:w-auto">
-              <button
-                disabled
-                className="w-full sm:w-auto h-12 px-5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-medium text-sm flex items-center justify-center gap-2 border border-slate-200 dark:border-slate-700 cursor-not-allowed"
-              >
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span>Salida Registrada</span>
-              </button>
-              <button
-                onClick={() => clockIn()}
-                className="w-full sm:w-auto h-12 px-4 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium text-xs flex items-center justify-center gap-1.5 border border-slate-200 dark:border-slate-700 transition-colors"
-                title="Volver a marcar entrada si tienes turno adicional o sobretiempo"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>Re-marcar Entrada</span>
-              </button>
-            </div>
+            <button
+              disabled
+              className="w-full sm:w-auto min-w-[200px] h-12 px-5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-medium text-sm flex items-center justify-center gap-2 border border-slate-200 dark:border-slate-700 cursor-not-allowed whitespace-nowrap shrink-0"
+            >
+              <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+              <span>Salida Registrada</span>
+            </button>
           )}
 
           {/* Feedback message */}

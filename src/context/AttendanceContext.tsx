@@ -1,9 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import {
   AttendanceRecord,
+  DEFAULT_WORKER,
   EarlyExitJustification,
   PRESET_SHIFTS,
   ShiftConfig,
+  WorkerProfile,
 } from '../types/attendance';
 import {
   checkIfEarlyDeparture,
@@ -15,6 +17,7 @@ import {
 } from '../utils/timeUtils';
 
 interface AttendanceContextType {
+  worker: WorkerProfile;
   currentTime: Date;
   currentShift: ShiftConfig;
   availableShifts: ShiftConfig[];
@@ -281,9 +284,18 @@ export const AttendanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     });
   };
 
+  const worker: WorkerProfile = useMemo(
+    () => ({
+      ...DEFAULT_WORKER,
+      assignedShiftId: currentShift.id,
+    }),
+    [currentShift.id]
+  );
+
   return (
     <AttendanceContext.Provider
       value={{
+        worker,
         currentTime,
         currentShift,
         availableShifts,
