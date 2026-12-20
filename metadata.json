@@ -1,0 +1,6 @@
+{
+  "name": "Control de Asistencia - Entradas y Salidas",
+  "description": "Módulo inteligente de registro de entradas y salidas laborales con barra de progreso de jornada por grupos de trabajo, alertas de salida anticipada con justificación, y vistas sincronizadas de lista y calendario mensual.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
